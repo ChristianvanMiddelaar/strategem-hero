@@ -77,23 +77,26 @@ const stratagems = [
 const arrows = {
     down: {
         normal: "arrow_down.png",
-        entered: "arrow_down_enterd.png"
+        entered: "arrow_down_enterd.png",
+        error: "arrow_down_error.png"
+
     },
     up: {
         normal: "arrow_up.png",
-        entered: "arrow_up_enterd.png"
+        entered: "arrow_up_enterd.png",
+        error: "arrow_up_error.png"
     },
     left: {
         normal: "arrow_left.png",
-        entered: "arrow_left_enterd.png"
+        entered: "arrow_left_enterd.png",
+        error: "arrow_left_error.png"
     },
     right: {
         normal: "arrow_right.png",
-        entered: "arrow_right_enterd.png"
+        entered: "arrow_right_enterd.png",
+        error: "arrow_right_error.png"
     },
 };
-
-
 
 function getDirection(code) {
     switch (code) {
@@ -115,17 +118,22 @@ function getDirection(code) {
     }
 };
 
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
 let makeImg = document.createElement("img");
 let chosen = null;
 let arrowNummber = 0;
-chooseStrategem();
-document.addEventListener("keydown", function (event) {
+chooseNextStrategem();
+document.addEventListener("keyup", function (event) {
 
+    // get up, down, left, right or based on wasd or arrow keys
     const approvedKeyBindings = getDirection(event.code);
     if (!approvedKeyBindings) return;
 
+    // gets the current arrow needed for the current strategem
     const currentArrows = chosen.arrows[arrowNummber];
 
+    // the container that has the arrow imgs inside of it.
     const arrowCombination = document.getElementById("arrowContainer");
 
     if (approvedKeyBindings === currentArrows) {
@@ -133,20 +141,39 @@ document.addEventListener("keydown", function (event) {
         arrowCombination.children[arrowNummber].src = "images/" + arrows[currentArrows].entered;
         arrowNummber += 1;
 
+        // if you get the sequence correct, it will set the next strategem.
         if (arrowNummber === chosen.arrows.length) {
-            chooseStrategem();
+            chooseNextStrategem();
         }
     }
+
     if (approvedKeyBindings != currentArrows) {
         console.log("wrong");
-        chosen.arrows.forEach((direction, index)=>{
-            arrowCombination.children[index].src = "images/" + arrows[direction].normal;
-        })
+        errorTimeOut();
         arrowNummber = 0;
+    }
+
+    async function errorTimeOut() {
+        arrowFlash();
+        arrowFlash();
+    }
+
+    async function arrowFlash() {
+        for (const [index, direction] of chosen.arrows.entries()) {
+            // console.log(arrow);
+            arrowCombination.children[index].src = "images/" + arrows[direction].error;
+        }
+        await sleep(100);
+        for (const [index, direction] of chosen.arrows.entries()) {
+            // console.log(arrow);
+            arrowCombination.children[index].src = "images/" + arrows[direction].normal
+            // arrowCombination.children[index].src = "images/" + arrows[direction].error;
+        }
     }
 });
 
-function chooseStrategem() {
+
+function chooseNextStrategem() {
     let randomNumber = Math.floor(Math.random() * stratagems.length);
     console.log(randomNumber);
     chosen = stratagems[randomNumber];
@@ -164,3 +191,4 @@ function chooseStrategem() {
         arrowCombination.appendChild(makeImg);
     })
 }
+
