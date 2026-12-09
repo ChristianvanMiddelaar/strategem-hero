@@ -1,26 +1,26 @@
-body{
+body {
     background: radial-gradient(circle at center, #0d1526 0%, #060911 100%);
-    font-family:monospace;
+    font-family: monospace;
     font-weight: bold;
 }
 
-.super_earth{
+.super_earth {
     position: absolute;
 }
 
-.contaner{
+.contaner {
     display: flex;
     flex-direction: column;
     justify-content: center;
     justify-self: center;
 }
 
-#strategemName{
+#strategemName {
     margin-top: 0px;
     font-size: 2em;
 }
 
-#strategemIcon{
+#strategemIcon {
     display: flex;
     justify-self: center;
     position: absolute;
@@ -30,32 +30,26 @@ body{
     max-height: 200px;
 }
 
-#arrowContainer{
+#arrowContainer {
     display: flex;
     flex-direction: row;
     color: white;
-    
+
     scale: 0.2;
     gap: 25px;
 }
 
-.whiteLineTop{
+.whiteLine {
     background-color: white;
 
     margin-top: 100px;
     margin-bottom: 10px;
-    height: 10px;
-    box-shadow: 0px 0px 20px 1px white;
-}
-.whiteLineBottem{
-    background-color: white;
-
-    margin-top: 100px;
-    height: 10px;
+    height: 14px;
+    transform: scaleX(100%);
     box-shadow: 0px 0px 20px 1px white;
 }
 
-.yelowLine{
+.yelowLine {
     display: flex;
     justify-content: center;
     justify-self: center;

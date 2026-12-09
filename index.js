@@ -25,6 +25,7 @@ const stratagems = [
     { name: "Ballistic Shield Backpack", arrows: ["down", "left", "down", "down", "up", "left"] },
     { name: "Shield Generator Pack", arrows: ["down", "up", "left", "right", "left", "right"] },
     { name: "Guard Dog", arrows: ["down", "up", "left", "up", "right", "down"] },
+    { name: "Rover", arrows:["down", "up", "left", "up", "right", "right"] },
     { name: "Patriot Exosuit", arrows: ["left", "down", "right", "up", "left", "down", "down"] },
     { name: "Emancipator Exosuit", arrows: ["left", "down", "right", "up", "left", "down", "up"] },
     { name: "Fast Recon Vehicle", arrows: ["left", "down", "right", "down", "right", "down", "up"] },
@@ -46,6 +47,7 @@ const stratagems = [
     // Eagle Strikes
     { name: "Eagle Strafing Run", arrows: ["up", "right", "right"] },
     { name: "Eagle Airstrike", arrows: ["up", "right", "down", "right"] },
+    { name: "Eagle Gas Airstrike", arrows: ["up", "right", "left", "right"]},
     { name: "Eagle Cluster Bomb", arrows: ["up", "right", "down", "down", "right"] },
     { name: "Eagle Napalm Airstrike", arrows: ["up", "right", "down", "up"] },
     { name: "Eagle Smoke Strike", arrows: ["up", "right", "up", "down"] },
@@ -120,54 +122,80 @@ function getDirection(code) {
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
+
 let makeImg = document.createElement("img");
 let chosen = null;
 let arrowNummber = 0;
+let canPress = true;
 chooseNextStrategem();
+
 document.addEventListener("keyup", function (event) {
 
-    // get up, down, left, right or based on wasd or arrow keys
-    const approvedKeyBindings = getDirection(event.code);
-    if (!approvedKeyBindings) return;
+    if (canPress == true) {
 
-    // gets the current arrow needed for the current strategem
-    const currentArrows = chosen.arrows[arrowNummber];
+        // get up, down, left, right or based on wasd or arrow keys
+        const approvedKeyBindings = getDirection(event.code);
+        if (!approvedKeyBindings) return;
 
-    // the container that has the arrow imgs inside of it.
-    const arrowCombination = document.getElementById("arrowContainer");
+        // gets the current arrow needed for the current strategem
+        const currentArrows = chosen.arrows[arrowNummber];
 
-    if (approvedKeyBindings === currentArrows) {
-        console.log("pleas work i'm am beging you");
-        arrowCombination.children[arrowNummber].src = "images/" + arrows[currentArrows].entered;
-        arrowNummber += 1;
+        // the container that has the arrow imgs inside of it.
+        const arrowCombination = document.getElementById("arrowContainer");
 
-        // if you get the sequence correct, it will set the next strategem.
-        if (arrowNummber === chosen.arrows.length) {
-            chooseNextStrategem();
+        // this happens whenever the right arrow is pressed
+        if (approvedKeyBindings === currentArrows) {
+            console.log("pleas work i'm am beging you");
+            arrowCombination.children[arrowNummber].src = "images/" + arrows[currentArrows].entered;
+
+            const arrowSound = new Audio("sounds/helldivers-2-arrow.mp3");
+            arrowSound.preservesPitch = false;
+            arrowSound.playbackRate = Math.random() * (1.40 - 0.65) + 0.65;
+            arrowSound.play();
+
+            arrowNummber += 1;
+
+            // if you get the sequence correct, it will set the next strategem.
+            if (arrowNummber === chosen.arrows.length) {
+                chooseNextStrategem();
+                canPress = false;
+                setTimeout(() => {
+                    canPress = true;
+                }, 300)
+            }
         }
-    }
 
-    if (approvedKeyBindings != currentArrows) {
-        console.log("wrong");
-        errorTimeOut();
-        arrowNummber = 0;
-    }
+        //if you get an arrorw wrong your progres on this sequence gets resset
+        if (approvedKeyBindings != currentArrows) {
+            console.log("wrong");
+            canPress = false
+            const errorSound = new Audio("sounds/error_sound.wav");
+            errorSound.preservesPitch = false;
+            errorSound.playbackRate = Math.random() * (1.10 - 0.95) + 0.95;
+            errorSound.play();
+            setTimeout(() => {
+                canPress = true;
+            }, 300)
 
-    async function errorTimeOut() {
-        arrowFlash();
-        arrowFlash();
-    }
+            arrowFlash();
+            setTimeout(() => {
+                arrowFlash();
+            }, 170)
 
-    async function arrowFlash() {
-        for (const [index, direction] of chosen.arrows.entries()) {
-            // console.log(arrow);
-            arrowCombination.children[index].src = "images/" + arrows[direction].error;
+            arrowNummber = 0;
         }
-        await sleep(100);
-        for (const [index, direction] of chosen.arrows.entries()) {
-            // console.log(arrow);
-            arrowCombination.children[index].src = "images/" + arrows[direction].normal
-            // arrowCombination.children[index].src = "images/" + arrows[direction].error;
+
+        async function arrowFlash() {
+            for (const [index, direction] of chosen.arrows.entries()) {
+                // console.log(arrow);
+                arrowCombination.children[index].src = "images/" + arrows[direction].error;
+            }
+            await sleep(120);
+            for (const [index, direction] of chosen.arrows.entries()) {
+                // console.log(arrow);
+                arrowCombination.children[index].src = "images/" + arrows[direction].normal
+                // arrowCombination.children[index].src = "images/" + arrows[direction].error;
+            }
         }
     }
 });
