@@ -1,2 +1,2 @@
-strategem hero is a game made add coded by arrow head this is just a fan made copy no game filles were ript from helldivers 
-and if you what to play strategem hero just buy the DLC
+Strategem hero is a game made and coded by Arrowhead. This is just a fan-made copy no game files were ripped from Helldivers. 
+If you want to play Strategem Hero, just buy the DLC you get a warbond and a title along side strategem hero
